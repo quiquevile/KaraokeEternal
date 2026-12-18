@@ -29,7 +29,7 @@ const ACTION_HANDLERS = {
         if (target.createdBy !== sock.user.userId || !can(sock.user, 'ghostUsers')) {
           return acknowledge({
             type: QUEUE_ADD + '_ERROR',
-            error: t(sockLocale(sock), 'server.queue.queueGhost', 'Cannot queue songs for this ghost user'),
+            error: t(sockLocale(sock), 'server.queue.queueGhost', 'Cannot queue songs for this companion'),
           })
         }
       } else {

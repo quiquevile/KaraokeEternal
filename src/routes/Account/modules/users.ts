@@ -32,11 +32,12 @@ export const fetchUsers = createAsyncThunk(
 export const createUser = createAsyncThunk(
   USERS_CREATE,
   async (data: FormData, thunkAPI) => {
-    await api.post('user', {
+    const res = await api.post<{ userId: number }>('user', {
       body: data,
     })
 
     thunkAPI.dispatch(fetchUsers())
+    return res
   },
 )
 

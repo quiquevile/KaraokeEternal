@@ -23,6 +23,7 @@ export const commonMessages: Record<string, MessageDescriptor> = {
   password: { id: 'common.password', defaultMessage: 'password' },
   username: { id: 'common.username', defaultMessage: 'username' },
   displayName: { id: 'common.displayName', defaultMessage: 'display name' },
+  nameInUseWarning: { id: 'common.nameInUseWarning', defaultMessage: 'Another user in the room is already using that name! Are you sure you want to keep it?' },
   confirmPassword: { id: 'common.confirmPassword', defaultMessage: 'confirm password' },
   clearSearch: { id: 'common.clearSearch', defaultMessage: 'Clear search' },
   guest: { id: 'common.guest', defaultMessage: 'Guest' },

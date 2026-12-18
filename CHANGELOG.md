@@ -21,8 +21,10 @@
 
 ### Account management (admin)
 
-- Admins get a "Clean up" button in the Users panel that removes every guest and ghost account (with their queued songs) in a single confirmed step
+- Admins get a "Clean up" button in the Users panel that removes every guest and companion account (with their queued songs) in a single confirmed step
 - Admins get a "Clean up" button in the Rooms panel that removes every closed room together with its queue, in a single confirmed step
+- The former ghost accounts are now called companions throughout the interface
+- Saving a display name warns when another user in the room (or a companion of one of them) is already using it; the name can be kept anyway
 
 ### Song tags and library filters
 
@@ -74,7 +76,8 @@
 - Moving a song up now reliably puts it at the top of its singer's next turn: the anchor is the first upcoming song of the same user in the raw queue chain, instead of the possibly stale current song, so a move no longer drops the song to the bottom of the singer's block
 - Room admins with playback and queue controls
 - Users with the new "queue songs for others" capability (or admins) can long-press a library song to queue it for another user in the room
-- Requeueing a played song from the queue: users with the "queue songs for others" capability (or admins) pick the target from a list of the room's users (and their own ghost accounts), everyone else requeues for themselves as before
+- Requeueing a played song from the queue: users with the "queue songs for others" capability (or admins) pick the target from a list of the room's users (and their own companions), everyone else requeues for themselves as before
+- Long-pressing a library song offers an "Add companion..." option that creates the companion and queues the song for them in one step
 - The library search box remembers recent searches per browser and suggests them while typing (size via `KES_HISTORY_LIBRARY_SIZE`, default 10, 0 disables)
 
 ### Library and queue filters

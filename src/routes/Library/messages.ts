@@ -22,6 +22,8 @@ export const libraryMessages: Record<string, MessageDescriptor> = {
   providerQueue: { id: 'library.provider.queue', defaultMessage: 'Queue {title}' },
   providerSearchAgain: { id: 'library.provider.searchAgain', defaultMessage: 'Search Again' },
   queueForUser: { id: 'library.queue.queueForUser', defaultMessage: 'Queue for user' },
+  addCompanion: { id: 'library.queue.addCompanion', defaultMessage: 'Add companion...' },
+  companionTitle: { id: 'library.companion.title', defaultMessage: 'Add companion' },
   recentSearches: { id: 'library.header.recentSearches', defaultMessage: 'Recent searches' },
   search: { id: 'library.header.search', defaultMessage: 'search' },
   searchLibrary: { id: 'library.header.searchLibrary', defaultMessage: 'Search library' },

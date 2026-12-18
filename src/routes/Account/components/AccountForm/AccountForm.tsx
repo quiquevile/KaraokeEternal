@@ -8,6 +8,7 @@ import { Permission, UserWithRole } from 'shared/types'
 import styles from './AccountForm.css'
 import { accountMessages } from '../../messages'
 import { commonMessages } from '../../../../lib/messages'
+import { isNameInUse } from '../../../../lib/nameCheck'
 
 interface AccountFormProps {
   autoFocus?: boolean
@@ -108,12 +109,19 @@ const AccountForm = ({
     updateDirty(cleaned)
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const data = new FormData()
+    const name = nameRef.current?.value.trim() ?? ''
 
-    if (nameRef.current?.value.trim()) {
-      data.append('name', nameRef.current.value.trim())
+    if (name) {
+      if (name !== user?.name
+        && await isNameInUse(name, user?.userId ?? undefined)
+        && !confirm(intl.formatMessage(commonMessages.nameInUseWarning))) {
+        return
+      }
+
+      data.append('name', name)
     }
 
     if (showUsernameField && usernameRef.current?.value.trim()) {

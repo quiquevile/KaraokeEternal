@@ -13,10 +13,11 @@ import Button from 'components/Button/Button'
 import ButtonStar from 'components/ButtonStar/ButtonStar'
 import Buttons from 'components/Buttons/Buttons'
 import Icon from 'components/Icon/Icon'
-import RecentSearches from 'components/RecentSearches/RecentSearches'
+import RecentSearches, { DropdownItem } from 'components/RecentSearches/RecentSearches'
 import useToggleAnimation from 'lib/useToggleAnimation'
 import Highlight from '../Highlight/Highlight'
 import SongTagDialog from '../SongTagDialog/SongTagDialog'
+import AddCompanionDialog from '../AddCompanionDialog/AddCompanionDialog'
 import { formatDuration } from 'lib/dateTime'
 import styles from './SongItem.css'
 import { commonMessages } from '../../../../lib/messages'
@@ -25,6 +26,8 @@ import { libraryMessages } from '../../messages'
 let ignoreMouseup = false
 
 const LONG_PRESS_THRESHOLD_MS = 700
+
+const ADD_COMPANION = '__add_companion__'
 
 // keep the queue-for-others picker fully on screen: when there is no
 // room below the song row, anchor it above instead
@@ -74,6 +77,7 @@ const SongItem = ({
   const glow = useToggleAnimation(isUpcoming, styles.animateGlow)
   const [queuePickerOpen, setQueuePickerOpen] = useState(false)
   const [tagDialogOpen, setTagDialogOpen] = useState(false)
+  const [companionDialogOpen, setCompanionDialogOpen] = useState(false)
   const [pickerPos, setPickerPos] = useState<{ top: number, left: number, right: number, flip: boolean } | null>(null)
   const longPressActiveRef = useRef(false)
   const songRef = useRef<HTMLDivElement>(null)
@@ -84,6 +88,7 @@ const SongItem = ({
   const queueUsers = useAppSelector(state => state.queueTargets.queueUsers)
 
   const canQueueForOthers = user.isAdmin || hasPermission(user, 'queueForOthers') || hasPermission(user, 'ghostUsers')
+  const canCreateCompanion = user.isAdmin || hasPermission(user, 'ghostUsers')
   const tags = useAppSelector(state => state.tags.tags)
   const canAssignTags = (user.isAdmin || hasPermission(user, 'manageTags'))
     && tags.some(tag => user.isAdmin || tag.visibility === 'manager')
@@ -204,14 +209,25 @@ const SongItem = ({
   }, { threshold: LONG_PRESS_THRESHOLD_MS, cancelOnMovement: true })
 
   const handleQueueForUser = (targetUserId: string) => {
-    dispatch(queueSong(songId, parseInt(targetUserId, 10)))
     setQueuePickerOpen(false)
+
+    if (targetUserId === ADD_COMPANION) {
+      setCompanionDialogOpen(true)
+      return
+    }
+
+    dispatch(queueSong(songId, parseInt(targetUserId, 10)))
   }
 
-  const queueTargets = queueUsers
-    .filter(u => u.userId !== user.userId)
-    // ghosts show their visible name only (their username is auto-generated)
-    .map(u => ({ value: String(u.userId), label: u.isGhost ? u.name : `${u.name} (${u.username})` }))
+  const queueTargets: DropdownItem[] = [
+    ...(canCreateCompanion
+      ? [{ value: ADD_COMPANION, label: intl.formatMessage(libraryMessages.addCompanion), icon: 'PLUS' }]
+      : []),
+    ...queueUsers
+      .filter(u => u.userId !== user.userId)
+      // ghosts show their visible name only (their username is auto-generated)
+      .map(u => ({ value: String(u.userId), label: u.isGhost ? u.name : `${u.name} (${u.username})` })),
+  ]
 
   return (
     <div
@@ -290,6 +306,7 @@ const SongItem = ({
         )}
       </Buttons>
       {tagDialogOpen && <SongTagDialog songId={songId} onClose={() => setTagDialogOpen(false)} />}
+      {companionDialogOpen && <AddCompanionDialog songId={songId} onClose={() => setCompanionDialogOpen(false)} />}
       {queuePickerOpen && pickerPos && createPortal(
         <div
           ref={pickerRef}

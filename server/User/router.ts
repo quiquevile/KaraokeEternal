@@ -369,6 +369,51 @@ export async function handleUsersNames (ctx) {
 
 router.get('/users/names', handleUsersNames)
 
+export async function handleUserNameCheck (ctx) {
+  if (!ctx.user || !ctx.user.userId) ctx.throw(401)
+
+  const body = (ctx.request as RequestWithBody).body
+  const name = typeof body.name === 'string' ? body.name.trim() : ''
+  const excludeUserId = typeof body.excludeUserId === 'number' ? body.excludeUserId : null
+
+  if (!name || ctx.user.roomId == null) {
+    ctx.body = { inUse: false }
+    return
+  }
+
+  const present = new Set<number>()
+  const sockets = await ctx.io.fetchSockets()
+
+  for (const s of sockets) {
+    if (s.user && s.user.roomId === ctx.user.roomId && typeof s.user.userId === 'number') {
+      present.add(s.user.userId)
+    }
+  }
+
+  const needle = name.toLowerCase()
+  const users = User.get()
+  let inUse = false
+
+  for (const userId of users.result) {
+    const entity = users.entities[userId]
+
+    if (entity.userId === excludeUserId) continue
+    if (entity.name.trim().toLowerCase() !== needle) continue
+
+    if (entity.role === 'ghost') {
+      if (typeof entity.createdBy === 'number' && present.has(entity.createdBy)) inUse = true
+    } else if (present.has(entity.userId)) {
+      inUse = true
+    }
+
+    if (inUse) break
+  }
+
+  ctx.body = { inUse }
+}
+
+router.post('/users/name-check', handleUserNameCheck)
+
 // delete a user (admins anyone but themselves; ghost managers their own
 // ghosts)
 router.delete('/user/:userId', async (ctx) => {
@@ -576,7 +621,7 @@ router.put('/user/:userId', async (ctx) => {
 
     // a user cannot be turned into a ghost (like a guest)
     if (body.role === 'ghost' && (!target || target.role !== 'ghost')) {
-      ctx.throw(403, t(ctxLocale(ctx), 'server.users.becomeGhost', 'A user cannot become a ghost'))
+      ctx.throw(403, t(ctxLocale(ctx), 'server.users.becomeGhost', 'A user cannot become a companion'))
     }
 
     // leaving the ghost role unlinks the creator
@@ -763,7 +808,7 @@ router.post('/user', async (ctx) => {
     // if creating another user (admin or ghost manager), we're done
     if (ctx.user.isAdmin || body.role === 'ghost') {
       ctx.status = 200
-      ctx.body = {}
+      ctx.body = { userId }
       return
     }
 

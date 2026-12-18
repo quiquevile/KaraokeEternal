@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from 'react-intl'
 
 export const accountMessages: Record<string, MessageDescriptor> = {
-  permsGhostUsers: { id: 'account.perms.ghostUsers', defaultMessage: 'Can manage ghost users' },
+  permsGhostUsers: { id: 'account.perms.ghostUsers', defaultMessage: 'Can manage companions' },
   permsPlayerAccess: { id: 'account.perms.playerAccess', defaultMessage: 'Can open the player' },
   permsPlayerControls: { id: 'account.perms.playerControls', defaultMessage: 'Can control playback' },
   permsQueueDelete: { id: 'account.perms.queueDelete', defaultMessage: 'Can delete queue songs' },
@@ -72,7 +72,7 @@ export const accountMessages: Record<string, MessageDescriptor> = {
   removeUser: { id: 'account.editUser.removeUser', defaultMessage: 'Remove User' },
   role: { id: 'account.users.role', defaultMessage: 'Role' },
   roleAdmin: { id: 'account.form.roleAdmin', defaultMessage: 'Administrator' },
-  roleGhost: { id: 'account.form.roleGhost', defaultMessage: 'Ghost' },
+  roleGhost: { id: 'account.form.roleGhost', defaultMessage: 'Companion' },
   roleStandard: { id: 'account.form.roleStandard', defaultMessage: 'Standard' },
   roomPassword: { id: 'account.selectRoom.roomPassword', defaultMessage: 'room password (required)' },
   roomsCleanup: { id: 'account.rooms.cleanup', defaultMessage: 'Clean up' },
@@ -102,7 +102,7 @@ export const accountMessages: Record<string, MessageDescriptor> = {
   updateUser: { id: 'account.editUser.updateUser', defaultMessage: 'Update User' },
   username: { id: 'account.users.username', defaultMessage: 'Username' },
   usersCleanup: { id: 'account.users.cleanup', defaultMessage: 'Clean up' },
-  usersCleanupConfirm: { id: 'account.users.cleanupConfirm', defaultMessage: 'Remove all guest and ghost users?\n\nTheir queued songs will also be removed.' },
+  usersCleanupConfirm: { id: 'account.users.cleanupConfirm', defaultMessage: 'Remove all guest and companion users?\n\nTheir queued songs will also be removed.' },
   watch: { id: 'account.pathInfo.watch', defaultMessage: 'Watch folder' },
   watchDesc: { id: 'account.pathInfo.watchDesc', defaultMessage: 'Automatically scan this folder when a change is detected.' },
   welcome: { id: 'account.firstRun.welcome', defaultMessage: 'Welcome' },

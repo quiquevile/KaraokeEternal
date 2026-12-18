@@ -661,7 +661,7 @@ describe('POST ghost creation', () => {
       'en',
     )
     expect(ctx.status).toBe(200)
-    expect(ctx.body).toEqual({})
+    expect(ctx.body).toEqual({ userId: 99 })
   })
 
   it('ties admin-created ghosts to the admin', async () => {
@@ -758,5 +758,95 @@ describe('handleUsersCleanup', () => {
     expect(disconnect).toHaveBeenCalledWith()
     expect(ctx.body).toEqual({})
     expect(ctx.status).toBe(200)
+  })
+})
+
+describe('handleUserNameCheck', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const nameCheckEntities = {
+    result: [1, 2, 3, 4],
+    entities: {
+      1: { userId: 1, username: 'ana', name: 'Ana', role: 'standard' },
+      2: { userId: 2, username: 'mgr', name: 'Manager', role: 'standard' },
+      3: { userId: 3, username: 'ghost-a', name: 'Beto', role: 'ghost', createdBy: 1 },
+      4: { userId: 4, username: 'ghost-b', name: 'Luis', role: 'ghost', createdBy: 42 },
+    },
+  }
+
+  const nameCheckCtx = (body: object, user: object, sockets: Array<{ userId: number, roomId: number | null }>) => ({
+    ...routeCtx('POST', '/api/users/name-check', body, user),
+    io: { fetchSockets: async () => makeSockets(sockets) },
+  })
+
+  const inRoom = [{ userId: 1, roomId: 5 }, { userId: 2, roomId: 5 }]
+
+  it('detects a name used by a user in the room, ignoring case', async () => {
+    vi.mocked(User.get).mockReturnValueOnce(nameCheckEntities as never)
+    const ctx = nameCheckCtx({ name: 'ana' }, { userId: 2, roomId: 5, isAdmin: false, permissions: {} }, inRoom)
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: true })
+  })
+
+  it('ignores users outside the room', async () => {
+    vi.mocked(User.get).mockReturnValueOnce(nameCheckEntities as never)
+    const ctx = nameCheckCtx(
+      { name: 'Ana' },
+      { userId: 2, roomId: 5, isAdmin: false, permissions: {} },
+      [{ userId: 2, roomId: 5 }],
+    )
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: false })
+  })
+
+  it('detects a companion of a user in the room', async () => {
+    vi.mocked(User.get).mockReturnValueOnce(nameCheckEntities as never)
+    const ctx = nameCheckCtx({ name: 'beto' }, { userId: 2, roomId: 5, isAdmin: false, permissions: {} }, inRoom)
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: true })
+  })
+
+  it('ignores companions of users outside the room', async () => {
+    vi.mocked(User.get).mockReturnValueOnce(nameCheckEntities as never)
+    const ctx = nameCheckCtx({ name: 'Luis' }, { userId: 2, roomId: 5, isAdmin: false, permissions: {} }, inRoom)
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: false })
+  })
+
+  it('skips the user being edited', async () => {
+    vi.mocked(User.get).mockReturnValueOnce(nameCheckEntities as never)
+    const ctx = nameCheckCtx(
+      { name: 'Ana', excludeUserId: 1 },
+      { userId: 2, roomId: 5, isAdmin: false, permissions: {} },
+      inRoom,
+    )
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: false })
+  })
+
+  it('answers false when the requester has no room', async () => {
+    const ctx = nameCheckCtx({ name: 'Ana' }, { userId: 2, roomId: null, isAdmin: false, permissions: {} }, [])
+
+    await dispatch(ctx, () => {})
+
+    expect(ctx.body).toEqual({ inUse: false })
+  })
+
+  it('rejects anonymous requests', async () => {
+    const ctx = nameCheckCtx({ name: 'Ana' }, { userId: null, roomId: 5, isAdmin: false, permissions: {} }, inRoom)
+
+    await expect(dispatch(ctx, () => {})).rejects.toMatchObject({ status: 401 })
   })
 })

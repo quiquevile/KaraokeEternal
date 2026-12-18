@@ -57,7 +57,7 @@ describe('ghost users', () => {
 
   it('rejects ghosts without a creator', async () => {
     await expect(User.create({ name: 'No Creator' }, 'ghost'))
-      .rejects.toThrow('A ghost user requires its creator')
+      .rejects.toThrow('A companion user requires its creator')
   })
 
   it('ignores preset permissions on ghosts', async () => {

@@ -267,7 +267,7 @@ describe('Queue socket permissions', () => {
 
     expect(ack).toHaveBeenCalledWith({
       type: QUEUE_ADD + '_ERROR',
-      error: 'Cannot queue songs for this ghost user',
+      error: 'Cannot queue songs for this companion',
     })
     expect(Queue.add).not.toHaveBeenCalled()
   })
@@ -282,7 +282,7 @@ describe('Queue socket permissions', () => {
 
     expect(ack).toHaveBeenCalledWith({
       type: QUEUE_ADD + '_ERROR',
-      error: 'Cannot queue songs for this ghost user',
+      error: 'Cannot queue songs for this companion',
     })
     expect(Queue.add).not.toHaveBeenCalled()
   })

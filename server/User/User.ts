@@ -179,7 +179,7 @@ class User {
     if (role === 'ghost') {
       // ghosts are always tied to the user who creates them
       if (typeof createdBy !== 'number') {
-        throw new Error(t(locale, 'server.users.ghostCreatorRequired', 'A ghost user requires its creator'))
+        throw new Error(t(locale, 'server.users.ghostCreatorRequired', 'A companion user requires its creator'))
       }
 
       fields.set('createdBy', createdBy)

@@ -7,6 +7,7 @@ import styles from './RecentSearches.css'
 export interface DropdownItem {
   value: string
   label: string
+  icon?: keyof typeof icons
 }
 
 interface RecentSearchesProps {
@@ -42,7 +43,7 @@ const RecentSearches = ({ items, label, icon = 'HISTORY', highlight, className, 
               className={clsx(styles.item, isHighlighted && styles.highlight)}
               onMouseDown={() => onSelect(item.value)}
             >
-              <Icon icon={icon} size={20} className={styles.itemIcon} />
+              <Icon icon={item.icon ?? icon} size={20} className={styles.itemIcon} />
               <span className={styles.itemText} translate='no'>{item.label}</span>
             </button>
           )

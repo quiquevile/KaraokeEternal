@@ -23,9 +23,13 @@ const LibraryHeader = () => {
   const visibleTags = useAppSelector(state => state.tags.tags)
   // Admins can still use the special tag filters when there are no real tags.
   const hasMoreFilters = user.isAdmin || visibleTags.some(tag => tag.visibility !== 'admin')
+  // tags require a signed-in user (GET /api/tags answers 401 otherwise):
+  // skip the fetch while anonymous so the transient /library render that
+  // bounces QR visitors to the login screen doesn't fire a doomed request
   useEffect(() => {
+    if (user.userId === null) return
     void dispatch(fetchTags())
-  }, [dispatch])
+  }, [dispatch, user.userId])
 
   // a mouse swipe across the filter group also fires a click on whatever
   // button it ends over: swallow it (same dance as the song rows); if the
@@ -158,6 +162,11 @@ const LibraryHeader = () => {
     }
     if (event.key === 'Escape') setHistoryOpen(false)
   }
+
+  // the library bar is meaningless without a session: /library only stays
+  // mounted for signed-in users, so this just skips the frame where QR
+  // visitors bounce through it on their way to the login screen
+  if (user.userId === null) return null
 
   return (
     <div className={styles.container}>

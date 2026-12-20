@@ -39,14 +39,18 @@ export default class HttpApi {
       opts.body = JSON.stringify(opts.body)
     }
 
-    const res = await fetch(`${document.baseURI}api/${this.prefix}${url}`, opts)
+    const path = `${this.prefix}${url}`
+    const res = await fetch(`${document.baseURI}api/${path}`, opts)
 
     // dead session tokens (expired / invalid) are flagged on any endpoint,
     // including account ones, which otherwise answer 401s of their own
     if (res.headers.get('X-Session-Expired')) {
       HttpApi.onUnauthorized?.()
     } else if (res.status === 401
-      && !/^(login|logout|setup|user)/.test(url)
+      // tags answers 401 to anonymous visitors (public pages can request it
+      // before the auth gate redirects them to login), so it isn't a
+      // dead session either
+      && !/^(login|logout|setup|user|tags)/.test(path)
       && HttpApi.onUnauthorized
     ) {
       // non-account 401s mean the session is gone server-side

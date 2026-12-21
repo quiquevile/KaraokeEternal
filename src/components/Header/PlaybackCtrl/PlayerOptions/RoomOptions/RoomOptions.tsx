@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import QRPrefs from './QRPrefs/QRPrefs'
 import ProgressPrefs from './ProgressPrefs/ProgressPrefs'
+import QRPreviewDialog from './QRPreviewDialog'
 import { roomDisplayUpdateOf, updateCurrentRoomOptions } from 'store/modules/rooms'
 import type { IRoomPrefs } from 'shared/types'
 
@@ -13,15 +14,25 @@ import type { IRoomPrefs } from 'shared/types'
 // may be stale and must not clobber them (e.g. a newer room EQ save).
 interface RoomOptionsProps {
   section: 'qr' | 'progress'
+  // QR preview dialog (QR section only): owned by Player Options (the
+  // footer button), rendered here so the URL reflects this section's
+  // unsaved local copy of the prefs
+  previewOpen?: boolean
+  onPreviewClose?: () => void
 }
 
-const RoomOptions = ({ section }: RoomOptionsProps) => {
+const RoomOptions = ({ section, previewOpen = false, onPreviewClose = () => {} }: RoomOptionsProps) => {
   const roomId = useAppSelector(state => state.user.roomId)
   const roomPrefs = useAppSelector(state =>
     (typeof roomId === 'number' ? state.rooms.entities[roomId]?.prefs : undefined) as IRoomPrefs | undefined,
   )
   const roomHasPassword = useAppSelector(state =>
     (typeof roomId === 'number' ? state.rooms.entities[roomId]?.hasPassword : false) ?? false,
+  )
+  // reversible room key embedded in the QR when the pref asks for it
+  // (only sent to admins and members of the room, who own this dialog)
+  const qrPassword = useAppSelector(state =>
+    (typeof roomId === 'number' ? state.rooms.entities[roomId]?.qrPassword : null) ?? null,
   )
   // QR invites joining: the whole section hides while closed, for
   // everyone (admins included)
@@ -70,11 +81,21 @@ const RoomOptions = ({ section }: RoomOptionsProps) => {
 
   if (section === 'qr') {
     return (
-      <QRPrefs
-        prefs={prefs}
-        onChange={handleChange}
-        passwordPresent={roomHasPassword}
-      />
+      <>
+        <QRPrefs
+          prefs={prefs}
+          onChange={handleChange}
+          passwordPresent={roomHasPassword}
+        />
+        {previewOpen && (
+          <QRPreviewDialog
+            qr={prefs.qr}
+            roomId={roomId}
+            qrPassword={qrPassword}
+            onClose={onPreviewClose}
+          />
+        )}
+      </>
     )
   }
 

@@ -4,24 +4,12 @@ import { useAppSelector } from 'store/hooks'
 import { CSSTransition } from 'react-transition-group'
 import { QRCode } from 'react-qrcode-logo'
 import { isProgressVisible } from '../../lib/playerDisplay'
+import { buildQrUrl } from '../../lib/qrUrl'
 import type { QueueItem, IRoomPrefs } from 'shared/types'
 import styles from './PlayerQR.css'
 
 const MIN_STATIC_MS = 10000 // 10 sec
 const MAX_STATIC_MS = 180000 // 3 min
-
-// an admin-supplied URL is unconstrained, so anything unparseable falls back
-const getBaseURL = (customURL?: string) => {
-  if (customURL) {
-    try {
-      return new URL(customURL)
-    } catch { /* fall through */ }
-  }
-
-  const url = new URL(window.location.href)
-  url.pathname = url.pathname.replace(/\/player$/, '')
-  return url
-}
 
 interface PlayerQRProps {
   height: number
@@ -94,13 +82,15 @@ const PlayerQR = ({ height, prefs, qrPassword, queueItem }: PlayerQRProps) => {
     }
   }
 
-  const url = getBaseURL(prefs.url)
-  url.searchParams.set('roomId', String(roomId))
+  // the room can go away while this is mounted (leave/kick): nothing to encode
+  if (typeof roomId !== 'number') return null
 
-  if (prefs.includePassword && qrPassword) {
-    // already encoded, exactly as it travels in the URL
-    url.searchParams.append('password', qrPassword)
-  }
+  const url = buildQrUrl({
+    customUrl: prefs.url,
+    roomId,
+    password: qrPassword,
+    includePassword: prefs.includePassword,
+  })
 
   const size = Math.round(height * (0.05 + (prefs.size ?? 0.5) / 5)) // min: 5vh, max: 25vh
   const quietZoneSize = 5 + (10 * (prefs.size ?? 0.5)) // min: 5px, max: 15px

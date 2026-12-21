@@ -76,6 +76,7 @@ const PlayerOptions = ({
   const intl = useIntl()
   const [activeTab, setActiveTab] = useState<TabId>(lastActiveTab)
   const [animatingTab, setAnimatingTab] = useState<TabId | null>(null)
+  const [isQrPreviewOpen, setIsQrPreviewOpen] = useState(false)
   const tabsRef = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
   const isRoomOpen = useAppSelector(state =>
     (typeof state.user.roomId === 'number'
@@ -91,6 +92,15 @@ const PlayerOptions = ({
   useEffect(() => {
     lastActiveTab = currentTab
   }, [currentTab])
+
+  // adjust during render (same pattern as RoomOptions' room switch): the QR
+  // preview unmounts with its tab (e.g. the room closed under it), so don't
+  // let a stale open flag resurrect it on the next visit
+  const [prevTab, setPrevTab] = useState(currentTab)
+  if (currentTab !== prevTab) {
+    setPrevTab(currentTab)
+    setIsQrPreviewOpen(false)
+  }
 
   const selectTab = (id: TabId) => {
     if (id !== activeTab) setAnimatingTab(id)
@@ -136,7 +146,16 @@ const PlayerOptions = ({
           ))}
         </div>
       )}
-      buttons={<Button variant='primary' onClick={onClose}>{intl.formatMessage(commonMessages.done)}</Button>}
+      buttons={(
+        <>
+          {currentTab === 'qr' && (
+            <Button variant='default' onClick={() => setIsQrPreviewOpen(true)}>
+              {intl.formatMessage(headerMessages.qrPreview)}
+            </Button>
+          )}
+          <Button variant='primary' onClick={onClose}>{intl.formatMessage(commonMessages.done)}</Button>
+        </>
+      )}
     >
       <div className={styles.panels}>
         <div
@@ -168,7 +187,11 @@ const PlayerOptions = ({
             id='tabpanel-qr'
             aria-labelledby='tab-qr'
           >
-            <RoomOptions section='qr' />
+            <RoomOptions
+              section='qr'
+              previewOpen={isQrPreviewOpen}
+              onPreviewClose={() => setIsQrPreviewOpen(false)}
+            />
           </div>
         )}
 

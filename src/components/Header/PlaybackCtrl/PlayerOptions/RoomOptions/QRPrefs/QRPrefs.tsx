@@ -40,7 +40,7 @@ const QRPrefs = ({ onChange, prefs = {}, passwordPresent }: QRPrefsProps) => {
             autoComplete='off'
             inputMode='url'
             value={prefs?.qr?.url ?? ''}
-            onChange={e => handleSetPref({ qr: { ...prefs.qr, url: e.target.value || undefined } })}
+            onChange={e => handleSetPref({ qr: { ...prefs.qr, url: e.target.value } })}
             onFocus={e => e.target.select()}
             placeholder={intl.formatMessage(headerMessages.qrUrl)}
           />
